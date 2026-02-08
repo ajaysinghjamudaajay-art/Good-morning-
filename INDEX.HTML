@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<title>Happy Good Morning</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+  margin:0;
+  font-family:Poppins, Arial, sans-serif;
+  background: radial-gradient(circle at top, #fff3e0, #ffffff);
+  text-align:center;
+  overflow-x:hidden;
+}
+
+.container{
+  padding:20px;
+}
+
+h1{
+  color:#e65100;
+  animation: glow 2s infinite alternate;
+}
+
+@keyframes glow{
+  from{ text-shadow:0 0 5px #ff9800; }
+  to{ text-shadow:0 0 25px #ff5722; }
+}
+
+.from{
+  font-size:20px;
+  color:#4e342e;
+  margin-bottom:10px;
+  animation:bounce 2s infinite;
+}
+
+@keyframes bounce{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-8px)}
+}
+
+img{
+  max-width:90%;
+  margin:15px 0;
+}
+
+.shlok{
+  color:#6d4c41;
+  font-size:16px;
+  margin-bottom:20px;
+}
+
+input{
+  padding:12px;
+  width:80%;
+  max-width:300px;
+  border-radius:6px;
+  border:1px solid #aaa;
+  font-size:16px;
+}
+
+.whatsapp-btn{
+  margin-top:15px;
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  padding:12px 24px;
+  font-size:16px;
+  border:none;
+  border-radius:30px;
+  background:#25D366;
+  color:white;
+  cursor:pointer;
+}
+
+.whatsapp-btn:hover{
+  background:#1ebe5d;
+}
+
+.whatsapp-logo{
+  width:22px;
+  height:22px;
+  border-radius:50%;
+  background:white;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:14px;
+}
+
+canvas{
+  position:fixed;
+  top:0;
+  left:0;
+  pointer-events:none;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="fireworks"></canvas>
+
+<div class="container">
+  <h1>🌞 Happy Good Morning 🌞</h1>
+  <div class="from" id="fromText"></div>
+
+  <img src="god.gif" alt="God Animation">
+
+  <div class="shlok">
+    🙏 सर्वे भवन्तु सुखिनः, सर्वे सन्तु निरामयाः 🙏
+  </div>
+
+  <p>Apna naam likhiye:</p>
+  <input type="text" id="nameInput" placeholder="Enter your name">
+  <br>
+
+  <button class="whatsapp-btn" onclick="generateAndShare()">
+    <div class="whatsapp-logo">📞</div>
+    Share on WhatsApp
+  </button>
+</div>
+
+<script>
+// ---- Sender name from link ----
+const params = new URLSearchParams(window.location.search);
+const sender = params.get("name");
+if(sender){
+  document.getElementById("fromText").innerText =
+    "✨ Happy Good Morning from " + sender + " ✨";
+}
+
+// ---- Generate link & SHARE (Android safe) ----
+function generateAndShare(){
+  const name = document.getElementById("nameInput").value.trim();
+  if(!name){
+    alert("Kripya apna naam likhiye");
+    return;
+  }
+
+  const base = window.location.origin + window.location.pathname;
+  const finalLink = base + "?name=" + encodeURIComponent(name);
+
+  const message =
+    "🌞 Happy Good Morning 🌞\n" +
+    "From " + name + "\n\n" +
+    finalLink;
+
+  const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+  if(isMobile){
+    // ✅ Android / Mobile → Direct WhatsApp open
+    window.location.href =
+      "https://wa.me/?text=" + encodeURIComponent(message);
+  } else {
+    // ✅ PC → WhatsApp Web
+    window.open(
+      "https://web.whatsapp.com/send?text=" +
+      encodeURIComponent(message),
+      "_blank"
+    );
+  }
+}
+
+// ---- 🔥 EXTRA STRONG FIRECRACKERS (3x) ----
+const canvas = document.getElementById("fireworks");
+const ctx = canvas.getContext("2d");
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let particles=[];
+
+function fire(){
+  const x=Math.random()*canvas.width;
+  const y=Math.random()*canvas.height/2;
+
+  for(let i=0;i<90;i++){ // 3x particles
+    particles.push({
+      x,y,
+      dx:(Math.random()-0.5)*6,
+      dy:(Math.random()-0.5)*6,
+      life:90,
+      color:`hsl(${Math.random()*360},100%,60%)`
+    });
+  }
+}
+
+function animate(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  particles.forEach((p,i)=>{
+    p.x+=p.dx;
+    p.y+=p.dy;
+    p.life--;
+    ctx.fillStyle=p.color;
+    ctx.fillRect(p.x,p.y,4,4);
+    if(p.life<=0) particles.splice(i,1);
+  });
+  requestAnimationFrame(animate);
+}
+
+setInterval(fire,400); // 3x frequency
+animate();
+</script>
+
+</body>
+</html>
